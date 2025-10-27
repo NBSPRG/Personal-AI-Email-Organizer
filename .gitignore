@@ -1,0 +1,71 @@
+# Files to ignore in version control
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+email-organizer-env/
+
+# Environment variables
+.env
+
+# Credentials and tokens (IMPORTANT!)
+credentials/gmail_credentials.json
+credentials/gmail_token.json
+credentials/*.json
+
+# IDE
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+email_organizer.log
+
+# Data and reports
+data/
+reports/
+backups/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# n8n
+n8n_data/
+
+# Documentation builds
+docs/_build/

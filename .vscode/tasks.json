@@ -1,0 +1,127 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install Dependencies",
+			"type": "shell",
+			"command": "py",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"-r",
+				"requirements.txt"
+			],
+			"group": "build",
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Email Organizer (Once)",
+			"type": "shell",
+			"command": "py",
+			"args": [
+				"main.py",
+				"--once"
+			],
+			"group": "build",
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			},
+			"problemMatcher": [],
+			"dependsOn": "Install Dependencies"
+		},
+		{
+			"label": "Run Email Organizer (Continuous)",
+			"type": "shell",
+			"command": "py",
+			"args": [
+				"main.py"
+			],
+			"group": "build",
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"dependsOn": "Install Dependencies"
+		},
+		{
+			"label": "Run Tests",
+			"type": "shell",
+			"command": "py",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"-v"
+			],
+			"group": "test",
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Tests with Coverage",
+			"type": "shell",
+			"command": "pytest",
+			"args": [
+				"tests/",
+				"--cov=src",
+				"--cov-report=html",
+				"-v"
+			],
+			"group": "test",
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Format Code",
+			"type": "shell",
+			"command": "black",
+			"args": [
+				"src/",
+				"tests/",
+				"main.py"
+			],
+			"group": "build",
+			"presentation": {
+				"reveal": "silent"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Create Virtual Environment",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"venv",
+				"email-organizer-env"
+			],
+			"group": "build",
+			"presentation": {
+				"reveal": "always"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Email Organizer (Once)",
+			"type": "shell",
+			"command": "py main.py --once",
+			"args": [],
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

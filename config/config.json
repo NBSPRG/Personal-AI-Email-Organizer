@@ -1,0 +1,35 @@
+{
+  "check_interval_minutes": 30,
+  "max_emails_per_batch": 50,
+  "days_to_look_back": 7,
+  "openai_model": "gpt-4",
+  "openai_max_tokens": 1000,
+  "openai_temperature": 0.3,
+  "enable_auto_responses": false,
+  "label_prefix": "AI_",
+  "create_labels_if_missing": true,
+  "email_categories": [
+    "Work",
+    "Personal", 
+    "Promotion",
+    "Urgent",
+    "Meeting",
+    "Newsletter",
+    "Social",
+    "Finance",
+    "Travel",
+    "Shopping",
+    "Spam",
+    "Other"
+  ],
+  "priority_levels": [
+    "Critical",
+    "High", 
+    "Medium",
+    "Low"
+  ],
+  "auto_response_categories": [
+    "Meeting",
+    "Work"
+  ]
+}

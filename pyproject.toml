@@ -1,0 +1,125 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal-ai-email-organizer"
+version = "1.0.0"
+description = "AI-powered email organization system with Gmail API and OpenAI GPT integration"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "AI Email Organizer Team", email = "contact@example.com"},
+]
+keywords = ["email", "ai", "automation", "gmail", "openai", "organization"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Communications :: Email",
+    "Topic :: Office/Business",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "google-auth>=2.23.4",
+    "google-auth-oauthlib>=1.1.0",
+    "google-auth-httplib2>=0.1.1",
+    "google-api-python-client>=2.108.0",
+    "openai>=0.28.1",
+    "aiohttp>=3.9.1",
+    "requests>=2.31.0",
+    "python-dateutil>=2.8.2",
+    "python-dotenv>=1.0.0",
+    "structlog>=23.2.0",
+    "email-validator>=2.1.0",
+    "beautifulsoup4>=4.12.2",
+    "lxml>=4.9.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-mock>=3.12.0",
+    "black>=23.11.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.1",
+    "ipython>=8.17.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-username/personal-ai-email-organizer"
+Repository = "https://github.com/your-username/personal-ai-email-organizer.git"
+Documentation = "https://github.com/your-username/personal-ai-email-organizer/blob/main/README.md"
+"Bug Tracker" = "https://github.com/your-username/personal-ai-email-organizer/issues"
+
+[project.scripts]
+email-organizer = "main:main"
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers"
+testpaths = [
+    "tests",
+]
+python_files = [
+    "test_*.py",
+    "*_test.py",
+]
+python_classes = [
+    "Test*",
+]
+python_functions = [
+    "test_*",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+]

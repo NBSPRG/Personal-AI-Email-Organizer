@@ -84,10 +84,9 @@ class EmailOrganizer:
             self.processing_stats["emails_summarized"] += 1
             logger.debug(f"Generated summary: {summary['summary'][:50]}...")
         
-        # Step 4: Generate smart labels
-        smart_labels = await self.classifier.get_smart_labels(email)
-        for label in smart_labels:
-            await self.gmail_service.add_label(email.id, f"Smart_{label}")
+        # Step 4: Skip AI-generated smart labels (disabled)
+        # Only use predefined category and priority labels
+        smart_labels = []  # Disabled to avoid too many labels
         
         # Step 5: Check for meeting information
         meeting_info = await self.summarizer.extract_meeting_info(email)
@@ -127,16 +126,21 @@ class EmailOrganizer:
         """Apply classification labels to email."""
         category = classification['category']
         priority = classification['priority']
-        
-        # Add category label
-        await self.gmail_service.add_label(email.id, f"Category_{category}")
-        
-        # Add priority label
-        await self.gmail_service.add_label(email.id, f"Priority_{priority}")
-        
-        # Add confidence label if low
+
+        # Get existing labels to avoid duplicates
+        existing_labels = set(email.labels)
+
+        # Add category label (just the category name) if not already present
+        if category not in existing_labels:
+            await self.gmail_service.add_label(email.id, category)
+
+        # Add priority label (just the priority level) if not already present
+        if priority not in existing_labels:
+            await self.gmail_service.add_label(email.id, priority)
+
+        # Add confidence label if low and not already present
         confidence = classification.get('confidence', 1.0)
-        if confidence < 0.7:
+        if confidence < 0.7 and "Low_Confidence" not in existing_labels:
             await self.gmail_service.add_label(email.id, "Low_Confidence")
     
     async def _handle_generated_response(self, email: EmailMessage, response: Dict[str, Any]):

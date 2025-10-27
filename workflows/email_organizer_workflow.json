@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "amount": 30,
-        "unit": "minutes"
+        "amount": 3,
+        "unit": "hours"
       },
       "id": "1a2b3c4d-5e6f-7g8h-9i0j-k1l2m3n4o5p6",
       "name": "Schedule Interval",
@@ -17,7 +17,7 @@
     },
     {
       "parameters": {
-        "command": "cd /path/to/email-organizer && python main.py --once",
+        "command": "cd /Users/chandan.kumar/PycharmProjects/Personal-AI-Email-Organizer && source venv/bin/activate && python3 main.py --once",
         "additionalFields": {}
       },
       "id": "2b3c4d5e-6f7g-8h9i-0j1k-l2m3n4o5p6q7",
@@ -32,99 +32,63 @@
     {
       "parameters": {
         "conditions": {
-          "string": [
+          "number": [
             {
-              "value1": "={{$json[\"stderr\"]}}",
-              "operation": "isEmpty"
+              "value1": "={{$now.hour()}}",
+              "operation": "equal",
+              "value2": 9
             }
           ]
         }
       },
-      "id": "3c4d5e6f-7g8h-9i0j-1k2l-m3n4o5p6q7r8",
-      "name": "Check Success",
+      "id": "8h9i0j1k-2l3m-4n5o-6p7q-r8s9t0u1v2w3",
+      "name": "Check if Daily Run",
       "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /Users/chandan.kumar/PycharmProjects/Personal-AI-Email-Organizer && source venv/bin/activate && python3 visualize_emails.py",
+        "additionalFields": {}
+      },
+      "id": "9i0j1k2l-3m4n-5o6p-7q8r-s9t0u1v2w3x4",
+      "name": "Run Analytics",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "# email-alerts",
+        "text": "📧 Email Organizer Run at {{$now}}\\n\\n{{$json[\"stdout\"]}}{{$json[\"stderr\"]}}",
+        "additionalFields": {
+          "username": "Email Bot"
+        }
+      },
+      "id": "4d5e6f7g-8h9i-0j1k-2l3m-n4o5p6q7r8s9",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
       "typeVersion": 1,
       "position": [
         680,
         300
       ]
     },
-    {
-      "parameters": {
-        "channel": "#email-alerts",
-        "text": "✅ Email organizer completed successfully at {{$now}}",
-        "additionalFields": {
-          "username": "Email Bot"
-        }
-      },
-      "id": "4d5e6f7g-8h9i-0j1k-2l3m-n4o5p6q7r8s9",
-      "name": "Success Notification",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 1,
-      "position": [
-        900,
-        200
-      ]
-    },
-    {
-      "parameters": {
-        "channel": "#email-alerts",
-        "text": "❌ Email organizer failed at {{$now}}\\nError: {{$json[\"stderr\"]}}",
-        "additionalFields": {
-          "username": "Email Bot"
-        }
-      },
-      "id": "5e6f7g8h-9i0j-1k2l-3m4n-o5p6q7r8s9t0",
-      "name": "Error Notification",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 1,
-      "position": [
-        900,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "url": "http://localhost:8080/webhook/email-stats",
-        "options": {
-          "headers": {
-            "Content-Type": "application/json"
-          }
-        },
-        "bodyParametersUi": {
-          "parameter": [
-            {
-              "name": "timestamp",
-              "value": "={{$now}}"
-            },
-            {
-              "name": "stdout",
-              "value": "={{$json[\"stdout\"]}}"
-            },
-            {
-              "name": "success",
-              "value": "={{$json[\"stderr\"] ? false : true}}"
-            }
-          ]
-        }
-      },
-      "id": "6f7g8h9i-0j1k-2l3m-4n5o-p6q7r8s9t0u1",
-      "name": "Log Statistics",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
-      "position": [
-        1120,
-        300
-      ]
-    },
+
     {
       "parameters": {
         "values": {
           "string": [
             {
               "name": "webhook_url",
-              "value": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+              "value": "YOUR_SLACK_WEBHOOK_URL_HERE"
             }
           ]
         },
@@ -156,52 +120,31 @@
       "main": [
         [
           {
-            "node": "Check Success",
+            "node": "Check if Daily Run",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Notification",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check Success": {
+    "Check if Daily Run": {
       "main": [
         [
           {
-            "node": "Success Notification",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Error Notification",
+            "node": "Run Analytics",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Success Notification": {
-      "main": [
-        [
-          {
-            "node": "Log Statistics",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Error Notification": {
-      "main": [
-        [
-          {
-            "node": "Log Statistics",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Slack Notification": {
+      "main": [[]]
     },
     "Config": {
       "main": [

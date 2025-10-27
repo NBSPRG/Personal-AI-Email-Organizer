@@ -7,6 +7,10 @@ from pathlib import Path
 from typing import List, Dict, Any
 from dataclasses import dataclass, field
 import json
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 
 @dataclass
@@ -24,7 +28,7 @@ class Settings:
     
     # OpenAI API settings
     openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", ""))
-    openai_model: str = field(default="gpt-4")
+    openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
     openai_max_tokens: int = field(default=1000)
     openai_temperature: float = field(default=0.3)
     
@@ -58,14 +62,15 @@ class Settings:
     ])
     
     # Auto-response settings
-    enable_auto_responses: bool = field(default=False)
+    enable_auto_responses: bool = field(default=True)  # Enable auto-draft generation
     auto_response_categories: List[str] = field(default_factory=lambda: [
         "Meeting",
-        "Work"
+        "Work",
+        "Urgent"
     ])
     
     # Label settings
-    label_prefix: str = field(default="AI_")
+    label_prefix: str = field(default="")  # No prefix, just clean label names
     create_labels_if_missing: bool = field(default=True)
     
     def __post_init__(self):

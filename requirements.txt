@@ -6,8 +6,8 @@ google-auth-oauthlib==1.1.0
 google-auth-httplib2==0.1.1
 google-api-python-client==2.108.0
 
-# OpenAI API
-openai==0.28.1
+# Google Gemini API
+google-generativeai>=0.3.0
 
 # HTTP and async
 aiohttp==3.9.1
@@ -38,7 +38,13 @@ email-validator==2.1.0
 
 # HTML processing (for email content)
 beautifulsoup4==4.12.2
-lxml==4.9.3
+lxml>=5.0.0
 
 # Development utilities
 ipython==8.17.2
+
+# Data visualization and analysis
+matplotlib>=3.7.0
+seaborn>=0.12.0
+pandas>=2.0.0
+plotly>=5.14.0

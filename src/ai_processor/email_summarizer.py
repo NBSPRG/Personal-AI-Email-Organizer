@@ -1,11 +1,11 @@
 """
-AI-powered email summarizer using OpenAI GPT
+AI-powered email summarizer using Google Gemini
 """
 
 import asyncio
 import json
 from typing import List, Dict
-import openai
+import google.generativeai as genai
 
 from src.gmail_client.gmail_service import EmailMessage
 from config.settings import Settings
@@ -13,10 +13,11 @@ from config.settings import Settings
 
 class EmailSummarizer:
     """Summarizes long emails and email threads using AI."""
-    
+
     def __init__(self, settings: Settings):
         self.settings = settings
-        openai.api_key = settings.openai_api_key
+        genai.configure(api_key=settings.openai_api_key)
+        self.client = genai.GenerativeModel(settings.openai_model)
     
     async def summarize_email(self, email: EmailMessage) -> Dict[str, str]:
         """Summarize a single email."""
@@ -190,18 +191,21 @@ Content: {email.body[:1500]}
             }
     
     async def _call_openai(self, prompt: str, content: str) -> str:
-        """Make async call to OpenAI API."""
-        def _sync_call():
-            response = openai.ChatCompletion.create(
-                model=self.settings.openai_model,
-                messages=[
-                    {"role": "system", "content": prompt},
-                    {"role": "user", "content": content}
-                ],
-                max_tokens=self.settings.openai_max_tokens,
-                temperature=self.settings.openai_temperature
-            )
-            return response.choices[0].message.content.strip()
-        
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(None, _sync_call)
+        """Make async call to Gemini API."""
+        full_prompt = f"{prompt}\n\n{content}\n\nIMPORTANT: Return ONLY valid JSON, no markdown formatting, no code blocks."
+        response = await asyncio.to_thread(
+            self.client.generate_content,
+            full_prompt,
+            generation_config={
+                'temperature': self.settings.openai_temperature,
+                'max_output_tokens': self.settings.openai_max_tokens,
+            }
+        )
+        text = response.text.strip()
+        # Remove markdown code blocks if present
+        if text.startswith('```'):
+            text = text.split('```')[1]
+            if text.startswith('json'):
+                text = text[4:]
+            text = text.strip()
+        return text

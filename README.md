@@ -1,18 +1,39 @@
 # Personal AI Email Organizer Agent
 
-A Python-based email automation system that integrates with Gmail API and OpenAI GPT for intelligent email management.
+A Python-based email automation system that integrates with Gmail API and AI for intelligent email management. Choose between **AI-powered organization** or **self-organization** based on email aliases.
 
 ## 🚀 Features
 
+### AI Email Organizer Mode (Default)
 - **Gmail API Integration**: OAuth authentication, email fetching, labeling, and draft creation
 - **AI-Powered Classification**: Automatically categorize emails (Work, Personal, Promotion, etc.)
 - **Smart Prioritization**: Assign priority levels (Critical, High, Medium, Low)
 - **Email Summarization**: Summarize long emails and email threads
 - **Meeting Detection**: Identify and extract meeting information
 - **Response Generation**: Generate contextual email responses
-- **Smart Labels**: AI-generated labels based on email content
+- **Label Limit Control**: Apply maximum 3 labels per email:
+  - One category label (Work, Personal, etc.)
+  - One priority label (High, Medium, etc.)
+  - One work/personal classification
+
+### Self Email Organizer Mode
+- **Alias-Based Organization**: Automatically organize emails based on email aliases
+- **No AI Required**: Uses email addressing patterns for organization
+- **Smart Label Extraction**: Extract labels from addresses like `user+work@gmail.com` → "Work" label
+- **Multiple Alias Support**: Handle multiple labels from complex aliases like `user+work+urgent@gmail.com`
+
+### Email Cleanup System 🧹
+- **Automated Cleanup**: Delete or archive old emails by label and date
+- **Smart Rules**: Configure different retention periods for different labels
+- **Safety Features**: Confirmation prompts, safe mode limits, and preview functionality
+- **Flexible Actions**: Choose to delete permanently or archive (remove from inbox)
+- **Bulk Operations**: Process hundreds of emails efficiently with rate limiting
+
+### Common Features
 - **Automated Workflows**: n8n integration for periodic processing
 - **Modular Architecture**: Easy to extend for calendar scheduling or Slack notifications
+- **Comprehensive Logging**: Track processing and performance
+- **Flexible Configuration**: Choose your organization method
 
 ## 📁 Project Structure
 
@@ -129,7 +150,49 @@ d:/AI/
    python -c "from config.settings import Settings; print('Configuration loaded successfully')"
    ```
 
-## 🚀 Usage
+## 🚀 Quick Start
+
+### Option 1: Using the Configuration Tool (Recommended)
+
+Run the interactive configuration tool:
+```bash
+python configure.py
+```
+
+This will guide you through setting up either:
+- **AI Mode**: Uses AI to classify and organize emails
+- **Self Mode**: Uses email aliases for organization
+
+### Option 2: Manual Configuration
+
+1. **Choose your mode** by editing `config/config.json`:
+
+**AI Mode** (default):
+```json
+{
+  "organizer_mode": "ai",
+  "max_labels_per_email": 3,
+  "user_email": ""
+}
+```
+
+**Self Mode**:
+```json
+{
+  "organizer_mode": "self", 
+  "max_labels_per_email": 3,
+  "user_email": "your-email@gmail.com",
+  "self_organizer_settings": {
+    "extract_from_to_field": true,
+    "alias_separator": "+"
+  }
+}
+```
+
+2. **Set environment variables** (AI mode only):
+```bash
+export OPENAI_API_KEY=your_openai_api_key_here
+```
 
 ### Running the Email Organizer
 
@@ -147,6 +210,74 @@ d:/AI/
    - On first run, browser will open for Gmail OAuth
    - Grant permissions to access Gmail
    - Token will be saved for future use
+
+## 📧 How Each Mode Works
+
+### AI Mode Example
+- Email from boss about project deadline → Labels: "Work", "High", "Urgent"
+- Newsletter subscription → Labels: "Newsletter", "Low", "Personal"  
+- Meeting invitation → Labels: "Meeting", "Medium", "Work"
+
+### Self Mode Example
+- Email sent to `john+work@gmail.com` → Label: "Work"
+- Email sent to `john+shopping+urgent@gmail.com` → Labels: "Shopping", "Urgent"
+- Email sent to `john+chatgpt@gmail.com` → Label: "Chatgpt"
+
+*Note: Self mode requires you to sign up for services using email aliases like `your-email+label@gmail.com`*
+
+## 🧹 Email Cleanup
+
+### Quick Setup
+```bash
+python cleanup_config.py  # Interactive cleanup configuration
+```
+
+### Example Cleanup Rules
+```json
+{
+  "email_cleanup": {
+    "enabled": true,
+    "cleanup_rules": [
+      {
+        "label": "Newsletter",
+        "delete_older_than_days": 30,
+        "action": "delete"
+      },
+      {
+        "label": "Promotion", 
+        "delete_older_than_days": 7,
+        "action": "delete"
+      },
+      {
+        "label": "Social",
+        "delete_older_than_days": 14,
+        "action": "archive"
+      }
+    ],
+    "safe_mode": true,
+    "max_deletions_per_run": 100
+  }
+}
+```
+
+### Running Cleanup
+```bash
+# Preview what would be deleted/archived
+python main.py --preview-cleanup
+
+# Run cleanup with confirmation
+python main.py --cleanup
+
+# Force run without confirmation  
+python main.py --cleanup --force
+```
+
+### Cleanup Safety Features
+- **Safe Mode**: Limits deletions to 50 emails per rule
+- **Confirmation Prompts**: Requires explicit confirmation before deletion
+- **Preview Mode**: See what would be affected before executing
+- **Rate Limiting**: Maximum deletions per run to prevent accidents
+- **Detailed Logging**: Track all cleanup operations
 
 ### Example Output
 

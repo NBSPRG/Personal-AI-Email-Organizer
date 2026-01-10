@@ -18,8 +18,8 @@ class Settings:
     """Application settings loaded from environment variables and config files."""
     
     # Gmail API settings
-    gmail_credentials_file: str = field(default="credentials/gmail_credentials.json")
-    gmail_token_file: str = field(default="credentials/gmail_token.json")
+    gmail_credentials_file: str = field(default_factory=lambda: os.getenv("GMAIL_CREDENTIALS_FILE", "credentials/gmail_credentials.json"))
+    gmail_token_file: str = field(default_factory=lambda: os.getenv("GMAIL_TOKEN_FILE", "credentials/gmail_token.json"))
     gmail_scopes: List[str] = field(default_factory=lambda: [
         'https://www.googleapis.com/auth/gmail.readonly',
         'https://www.googleapis.com/auth/gmail.modify',
@@ -28,14 +28,14 @@ class Settings:
     
     # OpenAI API settings
     openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", ""))
-    openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
-    openai_max_tokens: int = field(default=1000)
-    openai_temperature: float = field(default=0.3)
+    openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gemini-2.0-flash"))
+    openai_max_tokens: int = field(default_factory=lambda: int(os.getenv("OPENAI_MAX_TOKENS", "1000")))
+    openai_temperature: float = field(default_factory=lambda: float(os.getenv("OPENAI_TEMPERATURE", "0.3")))
     
     # Email processing settings
-    max_emails_per_batch: int = field(default=50)
-    check_interval_minutes: int = field(default=30)
-    days_to_look_back: int = field(default=7)
+    max_emails_per_batch: int = field(default_factory=lambda: int(os.getenv("MAX_EMAILS_PER_BATCH", "10")))
+    check_interval_minutes: int = field(default_factory=lambda: int(os.getenv("CHECK_INTERVAL_MINUTES", "30")))
+    days_to_look_back: int = field(default_factory=lambda: int(os.getenv("DAYS_TO_LOOK_BACK", "1")))
     
     # Email categories
     email_categories: List[str] = field(default_factory=lambda: [
@@ -73,6 +73,26 @@ class Settings:
     label_prefix: str = field(default="")  # No prefix, just clean label names
     create_labels_if_missing: bool = field(default=True)
     
+    # Organizer mode settings
+    organizer_mode: str = field(default_factory=lambda: os.getenv("ORGANIZER_MODE", "ai"))  # "ai" or "self"
+    user_email: str = field(default_factory=lambda: os.getenv("USER_EMAIL", ""))
+    max_labels_per_email: int = field(default_factory=lambda: int(os.getenv("MAX_LABELS_PER_EMAIL", "3")))
+    
+    # Self organizer settings
+    self_organizer_settings: Dict[str, Any] = field(default_factory=lambda: {
+        "extract_from_to_field": True,
+        "alias_separator": "+"
+    })
+    
+    # Email cleanup settings
+    email_cleanup: Dict[str, Any] = field(default_factory=lambda: {
+        "enabled": os.getenv("EMAIL_CLEANUP_ENABLED", "false").lower() == "true",
+        "cleanup_rules": [],
+        "safe_mode": os.getenv("SAFE_MODE", "true").lower() == "true",
+        "max_deletions_per_run": int(os.getenv("MAX_DELETIONS_PER_RUN", "100")),
+        "require_confirmation": os.getenv("REQUIRE_CONFIRMATION", "true").lower() == "true"
+    })
+    
     def __post_init__(self):
         """Load additional settings from config file."""
         self._load_from_config_file()
@@ -96,8 +116,14 @@ class Settings:
     
     def _validate_settings(self):
         """Validate that required settings are present."""
-        if not self.openai_api_key:
-            raise ValueError("OPENAI_API_KEY environment variable is required")
+        if not self.openai_api_key and self.organizer_mode == "ai":
+            raise ValueError("OPENAI_API_KEY environment variable is required for AI mode")
+        
+        if self.organizer_mode not in ["ai", "self"]:
+            raise ValueError("organizer_mode must be either 'ai' or 'self'")
+        
+        if self.organizer_mode == "self" and not self.user_email:
+            raise ValueError("user_email is required for self organizer mode")
         
         # Check if credential files exist
         gmail_creds = Path(self.gmail_credentials_file)

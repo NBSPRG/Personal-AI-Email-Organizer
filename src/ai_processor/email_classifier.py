@@ -1,11 +1,11 @@
 """
-AI-powered email classifier using Google Gemini
+AI-powered email classifier using OpenAI
 """
 
 import asyncio
 import json
 from typing import Dict, List, Tuple
-import google.generativeai as genai
+import openai
 from dataclasses import asdict
 
 from src.gmail_client.gmail_service import EmailMessage
@@ -17,9 +17,10 @@ class EmailClassifier:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        genai.configure(api_key=settings.openai_api_key)
-        self.client = genai.GenerativeModel(settings.openai_model)
-
+        
+        # Configure OpenAI client
+        openai.api_key = settings.openai_api_key
+        
         self.classification_prompt = self._build_classification_prompt()
     
     def _build_classification_prompt(self) -> str:
@@ -70,7 +71,47 @@ Respond in valid JSON format:
             
         except Exception as e:
             print(f"Error classifying email {email.id}: {e}")
-            return self._get_default_classification()
+            # Use rule-based fallback
+            return self._classify_rule_based(email)
+    
+    def _classify_rule_based(self, email: EmailMessage) -> Dict[str, any]:
+        """Simple rule-based classification fallback."""
+        subject = email.subject.lower()
+        sender = email.sender.lower()
+        body = email.body.lower()
+        
+        # Determine category
+        if any(word in subject + body for word in ['meeting', 'zoom', 'calendar', 'schedule']):
+            category = "Meeting"
+        elif any(word in subject + body for word in ['newsletter', 'subscribe', 'unsubscribe']):
+            category = "Newsletter"
+        elif any(word in subject + body for word in ['promotion', 'sale', 'discount', 'offer']):
+            category = "Promotion"
+        elif any(word in subject + body for word in ['urgent', 'asap', 'important']):
+            category = "Urgent"
+        elif 'github' in sender or 'noreply' in sender:
+            category = "Github"
+        elif any(word in subject + body for word in ['social', 'facebook', 'twitter', 'linkedin']):
+            category = "Social"
+        elif any(word in subject + body for word in ['work', 'project', 'business']):
+            category = "Work"
+        else:
+            category = "Personal"
+        
+        # Determine priority
+        if any(word in subject + body for word in ['urgent', 'asap', 'critical', 'important']):
+            priority = "High"
+        elif category in ["Meeting", "Work"]:
+            priority = "Medium"
+        else:
+            priority = "Low"
+        
+        return {
+            "category": category,
+            "priority": priority,
+            "reasoning": f"Rule-based classification: {category} email with {priority} priority",
+            "confidence": 0.7
+        }
     
     async def classify_emails_batch(self, emails: List[EmailMessage]) -> List[Dict[str, any]]:
         """Classify multiple emails efficiently."""
@@ -95,24 +136,36 @@ Content: {content}
 """
     
     async def _call_openai(self, prompt: str, email_text: str) -> str:
-        """Make async call to Gemini API."""
+        """Make async call to OpenAI API."""
         full_prompt = f"{prompt}\n\n{email_text}\n\nIMPORTANT: Return ONLY valid JSON, no markdown formatting, no code blocks."
-        response = await asyncio.to_thread(
-            self.client.generate_content,
-            full_prompt,
-            generation_config={
-                'temperature': self.settings.openai_temperature,
-                'max_output_tokens': self.settings.openai_max_tokens,
-            }
-        )
-        text = response.text.strip()
-        # Remove markdown code blocks if present
-        if text.startswith('```'):
-            text = text.split('```')[1]
-            if text.startswith('json'):
-                text = text[4:]
-            text = text.strip()
-        return text
+        
+        try:
+            response = await asyncio.to_thread(
+                openai.chat.completions.create,
+                model=self.settings.openai_model.replace("gemini", "gpt").replace("2.0-flash", "3.5-turbo"),
+                messages=[
+                    {"role": "system", "content": "You are an expert email classifier. Always respond with valid JSON."},
+                    {"role": "user", "content": full_prompt}
+                ],
+                temperature=self.settings.openai_temperature,
+                max_tokens=self.settings.openai_max_tokens
+            )
+            
+            text = response.choices[0].message.content.strip()
+            
+            # Remove markdown code blocks if present
+            if text.startswith('```'):
+                text = text.split('```')[1]
+                if text.startswith('json'):
+                    text = text[4:]
+                text = text.strip()
+            
+            return text
+            
+        except Exception as e:
+            print(f"OpenAI API error: {e}")
+            # Return a simple default classification
+            return '{"category": "Personal", "priority": "Medium", "reasoning": "Default classification due to API error", "confidence": 0.5}'
     
     def _validate_classification(self, result: Dict[str, any]) -> bool:
         """Validate classification result."""

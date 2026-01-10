@@ -1,0 +1,29 @@
+# Personal AI Email Organizer - Windows Compatible Requirements
+
+# Core dependencies  
+google-auth==2.23.4
+google-auth-oauthlib==1.1.0
+google-auth-httplib2==0.1.1
+google-api-python-client==2.108.0
+
+# OpenAI API (replacing Google Gemini)
+openai>=1.0.0
+
+# HTTP - using requests instead of aiohttp for Windows compatibility
+requests==2.31.0
+httpx==0.25.2
+
+# Data processing
+python-dateutil==2.8.2
+
+# Configuration and environment
+python-dotenv==1.0.0
+
+# Email parsing
+email-validator==2.1.0
+
+# HTML processing (for email content) 
+beautifulsoup4==4.12.2
+
+# Basic packages (no C extensions)
+dataclasses-json==0.6.3

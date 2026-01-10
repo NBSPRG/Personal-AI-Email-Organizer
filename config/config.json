@@ -32,5 +32,35 @@
   "auto_response_categories": [
     "Meeting",
     "Work"
-  ]
+  ],
+  "organizer_mode": "ai",
+  "user_email": "",
+  "max_labels_per_email": 3,
+  "self_organizer_settings": {
+    "extract_from_to_field": true,
+    "alias_separator": "+"
+  },
+  "email_cleanup": {
+    "enabled": false,
+    "cleanup_rules": [
+      {
+        "label": "Newsletter",
+        "delete_older_than_days": 30,
+        "action": "delete"
+      },
+      {
+        "label": "Promotion",
+        "delete_older_than_days": 7,
+        "action": "delete"
+      },
+      {
+        "label": "Social",
+        "delete_older_than_days": 14,
+        "action": "archive"
+      }
+    ],
+    "safe_mode": true,
+    "max_deletions_per_run": 100,
+    "require_confirmation": true
+  }
 }

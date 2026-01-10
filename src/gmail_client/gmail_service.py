@@ -338,3 +338,131 @@ class GmailService:
         
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(self.executor, _create_draft)
+    
+    async def get_emails_by_label_and_date(self, label: str, older_than_days: int, max_results: int = 100) -> List[EmailMessage]:
+        """Get emails with specific label older than specified days."""
+        if not self.service:
+            await self.authenticate()
+        
+        def _get_emails():
+            try:
+                # Calculate cutoff date
+                cutoff_date = datetime.now() - timedelta(days=older_than_days)
+                
+                # Build query to find emails with label before cutoff date
+                query = f'label:{label} before:{cutoff_date.strftime("%Y/%m/%d")}'
+                
+                # Get message list
+                result = self.service.users().messages().list(
+                    userId='me',
+                    q=query,
+                    maxResults=max_results
+                ).execute()
+                
+                messages = result.get('messages', [])
+                
+                if not messages:
+                    return []
+                
+                # Fetch full message details
+                email_messages = []
+                for msg in messages:
+                    try:
+                        full_message = self.service.users().messages().get(
+                            userId='me',
+                            id=msg['id'],
+                            format='full'
+                        ).execute()
+                        
+                        email_msg = self._parse_message(full_message)
+                        email_messages.append(email_msg)
+                        
+                    except HttpError as e:
+                        print(f"Error fetching message {msg['id']}: {e}")
+                        continue
+                
+                return email_messages
+                
+            except HttpError as error:
+                print(f'Error getting emails by label and date: {error}')
+                return []
+        
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(self.executor, _get_emails)
+    
+    async def delete_emails(self, email_ids: List[str]) -> int:
+        """Delete emails by their IDs. Returns count of successfully deleted emails."""
+        if not self.service:
+            await self.authenticate()
+        
+        def _delete_emails():
+            deleted_count = 0
+            
+            for email_id in email_ids:
+                try:
+                    self.service.users().messages().delete(
+                        userId='me',
+                        id=email_id
+                    ).execute()
+                    deleted_count += 1
+                    
+                except HttpError as e:
+                    print(f"Error deleting email {email_id}: {e}")
+                    continue
+            
+            return deleted_count
+        
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(self.executor, _delete_emails)
+    
+    async def archive_emails(self, email_ids: List[str]) -> int:
+        """Archive emails by removing INBOX label. Returns count of successfully archived emails."""
+        if not self.service:
+            await self.authenticate()
+        
+        def _archive_emails():
+            archived_count = 0
+            
+            for email_id in email_ids:
+                try:
+                    # Remove INBOX label to archive the email
+                    self.service.users().messages().modify(
+                        userId='me',
+                        id=email_id,
+                        body={
+                            'removeLabelIds': ['INBOX']
+                        }
+                    ).execute()
+                    archived_count += 1
+                    
+                except HttpError as e:
+                    print(f"Error archiving email {email_id}: {e}")
+                    continue
+            
+            return archived_count
+        
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(self.executor, _archive_emails)
+    
+    async def get_label_id(self, label_name: str) -> Optional[str]:
+        """Get the Gmail label ID for a label name."""
+        if not self.service:
+            await self.authenticate()
+        
+        def _get_label_id():
+            try:
+                result = self.service.users().labels().list(userId='me').execute()
+                labels = result.get('labels', [])
+                
+                for label in labels:
+                    if label['name'] == label_name:
+                        return label['id']
+                
+                return None
+                
+            except HttpError as error:
+                print(f'Error getting label ID: {error}')
+                return None
+        
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(self.executor, _get_label_id)
